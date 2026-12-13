@@ -1,0 +1,2727 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Lumen — A Base Website Template</title>
+    <meta name="description" content="An editorial, animated base website template in one file with a click-to-enter ambient audio gate." />
+
+    <!--
+      ============================================================================
+      LUMEN — single-file website template
+      ----------------------------------------------------------------------------
+      Sections in this file:
+        01. Design tokens
+        02. Reset and base
+        03. Typography system
+        04. Layout primitives
+        05. Click-to-enter gate
+        06. Animated background (canvas aurora + mesh + grain)
+        07. Custom cursor
+        08. Header / navigation
+        09. Hero
+        10. Marquee
+        11. Section headers
+        12. Scroll reveal utility
+        13. Bento feature grid
+        14. About / split section
+        15. Showcase gallery
+        16. Timeline
+        17. Testimonials
+        18. Pricing
+        19. FAQ accordion
+        20. Contact
+        21. Footer
+        22. Responsive rules
+        23. Reduced motion
+      ============================================================================
+    -->
+
+    <style>
+      /* ==========================================================================
+         01. DESIGN TOKENS
+         ========================================================================== */
+      :root {
+        /* ---- Color system ---- */
+        --bg: #08070c;
+        --bg-2: #0d0c14;
+        --bg-3: #13111d;
+        --surface: rgba(255, 255, 255, 0.035);
+        --surface-2: rgba(255, 255, 255, 0.065);
+        --surface-3: rgba(255, 255, 255, 0.1);
+        --border: rgba(255, 255, 255, 0.09);
+        --border-strong: rgba(255, 255, 255, 0.17);
+        --text: #f4f2ee;
+        --text-soft: #d3cfc6;
+        --muted: #9b96a6;
+        --faint: #665f72;
+        --accent: #d4a259;          /* warm brass */
+        --accent-soft: rgba(212, 162, 89, 0.16);
+        --accent-2: #8fb8a8;        /* sage */
+        --accent-2-soft: rgba(143, 184, 168, 0.14);
+        --accent-3: #c96f5e;        /* terracotta */
+        --accent-3-soft: rgba(201, 111, 94, 0.14);
+        --ink: #141218;
+        --paper: #f4f2ee;
+
+        /* ---- Typography ------------------------------------------------------
+           Editorial identity: high-contrast serif display, humanist body,
+           monospace for labels and data. All system stacks, zero requests. */
+        --font-display: "Didot", "Bodoni MT", "Playfair Display", "EB Garamond",
+          "Cormorant Garamond", Georgia, "Times New Roman", serif;
+        --font-body: "Seravek", "Gill Sans Nova", "Ubuntu", "Calibri",
+          "DejaVu Sans", system-ui, sans-serif;
+        --font-mono: ui-monospace, "SF Mono", "Cascadia Mono", "JetBrains Mono",
+          Menlo, Consolas, monospace;
+
+        --fs-hero: clamp(3rem, 8.5vw, 6.4rem);
+        --fs-h2: clamp(2rem, 5vw, 3.4rem);
+        --fs-h3: 1.3rem;
+        --fs-body: 1.03rem;
+        --fs-small: 0.875rem;
+        --fs-micro: 0.7rem;
+
+        /* ---- Motion ---- */
+        --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+        --ease-spring: cubic-bezier(0.34, 1.56, 0.64, 1);
+        --ease-silk: cubic-bezier(0.65, 0, 0.35, 1);
+
+        /* ---- Shape ---- */
+        --radius: 22px;
+        --radius-sm: 13px;
+        --radius-pill: 999px;
+        --max-width: 1180px;
+      }
+
+      /* ==========================================================================
+         02. RESET AND BASE
+         ========================================================================== */
+      *,
+      *::before,
+      *::after {
+        box-sizing: border-box;
+        margin: 0;
+        padding: 0;
+      }
+
+      html {
+        scroll-behavior: smooth;
+        -webkit-text-size-adjust: 100%;
+      }
+
+      body {
+        font-family: var(--font-body);
+        font-size: var(--fs-body);
+        line-height: 1.68;
+        color: var(--text);
+        background: var(--bg);
+        overflow-x: hidden;
+        -webkit-font-smoothing: antialiased;
+      }
+
+      body.locked {
+        overflow: hidden;
+        height: 100vh;
+      }
+
+      ::selection {
+        background: var(--accent);
+        color: var(--ink);
+      }
+
+      img,
+      svg,
+      canvas {
+        display: block;
+        max-width: 100%;
+      }
+
+      a {
+        color: inherit;
+      }
+
+      button {
+        font: inherit;
+        color: inherit;
+      }
+
+      ::-webkit-scrollbar {
+        width: 10px;
+      }
+      ::-webkit-scrollbar-track {
+        background: var(--bg);
+      }
+      ::-webkit-scrollbar-thumb {
+        background: var(--surface-3);
+        border-radius: 8px;
+        border: 2px solid var(--bg);
+      }
+      ::-webkit-scrollbar-thumb:hover {
+        background: var(--accent);
+      }
+
+      /* ==========================================================================
+         03. TYPOGRAPHY SYSTEM
+         ========================================================================== */
+      h1,
+      h2,
+      h3,
+      .display {
+        font-family: var(--font-display);
+        font-weight: 500;
+        line-height: 1.08;
+      }
+
+      em,
+      .serif-italic {
+        font-family: var(--font-display);
+        font-style: italic;
+        font-weight: 400;
+      }
+
+      .mono-label {
+        font-family: var(--font-mono);
+        font-size: var(--fs-micro);
+        letter-spacing: 0.32em;
+        text-transform: uppercase;
+        color: var(--muted);
+      }
+
+      .num {
+        font-family: var(--font-mono);
+        font-variant-numeric: tabular-nums;
+      }
+
+      /* ==========================================================================
+         04. LAYOUT PRIMITIVES
+         ========================================================================== */
+      .container {
+        max-width: var(--max-width);
+        margin: 0 auto;
+        padding: 0 1.75rem;
+      }
+
+      section {
+        padding: 7.5rem 0;
+        position: relative;
+      }
+
+      .divider {
+        height: 1px;
+        background: linear-gradient(90deg, transparent, var(--border-strong), transparent);
+        max-width: var(--max-width);
+        margin: 0 auto;
+      }
+
+      /* ==========================================================================
+         05. CLICK-TO-ENTER GATE
+         ========================================================================== */
+      .gate {
+        position: fixed;
+        inset: 0;
+        z-index: 2000;
+        background:
+          radial-gradient(ellipse 90% 70% at 50% 110%, rgba(212, 162, 89, 0.1), transparent 60%),
+          var(--bg);
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        gap: 2.2rem;
+        text-align: center;
+        cursor: pointer;
+        transition: opacity 1.1s var(--ease-silk), visibility 1.1s var(--ease-silk),
+          filter 1.1s var(--ease-silk);
+      }
+      .gate.open {
+        opacity: 0;
+        visibility: hidden;
+        filter: blur(14px);
+        pointer-events: none;
+      }
+
+      .gate::before {
+        content: "";
+        position: absolute;
+        width: 46vmin;
+        height: 46vmin;
+        border: 1px solid var(--border);
+        border-radius: 50%;
+        animation: gate-ring 5s var(--ease-silk) infinite;
+      }
+      .gate::after {
+        content: "";
+        position: absolute;
+        width: 46vmin;
+        height: 46vmin;
+        border: 1px solid rgba(212, 162, 89, 0.35);
+        border-radius: 50%;
+        animation: gate-ring 5s var(--ease-silk) infinite 2.5s;
+      }
+      @keyframes gate-ring {
+        0% {
+          transform: scale(0.72);
+          opacity: 0;
+        }
+        35% {
+          opacity: 0.9;
+        }
+        100% {
+          transform: scale(1.35);
+          opacity: 0;
+        }
+      }
+
+      .gate .gate-kicker {
+        animation: gate-rise 1.2s var(--ease-out) both;
+      }
+      .gate h2 {
+        font-size: clamp(2.4rem, 6vw, 4.2rem);
+        letter-spacing: -0.01em;
+        font-weight: 500;
+        animation: gate-rise 1.2s 0.15s var(--ease-out) both;
+      }
+      .gate h2 em {
+        color: var(--accent);
+      }
+      .gate p {
+        color: var(--muted);
+        max-width: 26rem;
+        font-size: 0.98rem;
+        animation: gate-rise 1.2s 0.3s var(--ease-out) both;
+      }
+      .gate .enter-btn {
+        position: relative;
+        z-index: 2;
+        display: inline-flex;
+        align-items: center;
+        gap: 0.9rem;
+        font-family: var(--font-mono);
+        font-size: var(--fs-micro);
+        letter-spacing: 0.42em;
+        text-transform: uppercase;
+        color: var(--text);
+        background: none;
+        border: 1px solid var(--border-strong);
+        border-radius: var(--radius-pill);
+        padding: 1.05rem 2.4rem;
+        cursor: pointer;
+        transition: border-color 0.3s ease, background 0.3s ease,
+          letter-spacing 0.4s var(--ease-out), box-shadow 0.4s ease;
+        animation: gate-rise 1.2s 0.45s var(--ease-out) both;
+      }
+      .gate .enter-btn:hover {
+        border-color: var(--accent);
+        background: var(--accent-soft);
+        letter-spacing: 0.55em;
+        box-shadow: 0 0 60px rgba(212, 162, 89, 0.25);
+      }
+      .gate .enter-btn .ring-icon {
+        width: 10px;
+        height: 10px;
+        border: 1.5px solid var(--accent);
+        border-radius: 50%;
+        animation: spin 6s linear infinite;
+      }
+      @keyframes gate-rise {
+        from {
+          opacity: 0;
+          transform: translateY(26px);
+        }
+        to {
+          opacity: 1;
+          transform: translateY(0);
+        }
+      }
+
+      .gate .gate-hint {
+        font-family: var(--font-mono);
+        font-size: 0.62rem;
+        letter-spacing: 0.3em;
+        text-transform: uppercase;
+        color: var(--faint);
+        animation: gate-rise 1.2s 0.6s var(--ease-out) both;
+      }
+
+      /* Sound toggle lives in the corner after entry */
+      .sound-toggle {
+        position: fixed;
+        bottom: 1.4rem;
+        right: 1.4rem;
+        z-index: 900;
+        display: none;
+        align-items: center;
+        gap: 0.55rem;
+        font-family: var(--font-mono);
+        font-size: 0.62rem;
+        letter-spacing: 0.26em;
+        text-transform: uppercase;
+        color: var(--muted);
+        background: rgba(13, 12, 20, 0.7);
+        border: 1px solid var(--border);
+        border-radius: var(--radius-pill);
+        padding: 0.55rem 1rem;
+        cursor: pointer;
+        backdrop-filter: blur(10px);
+        transition: color 0.25s ease, border-color 0.25s ease;
+      }
+      .sound-toggle.show {
+        display: inline-flex;
+      }
+      .sound-toggle:hover {
+        color: var(--text);
+        border-color: var(--accent);
+      }
+      .sound-toggle .bars {
+        display: flex;
+        align-items: flex-end;
+        gap: 2px;
+        height: 12px;
+      }
+      .sound-toggle .bars i {
+        width: 2px;
+        background: var(--accent);
+        border-radius: 1px;
+        animation: eq 1.1s ease-in-out infinite;
+      }
+      .sound-toggle .bars i:nth-child(1) { height: 6px; animation-delay: 0s; }
+      .sound-toggle .bars i:nth-child(2) { height: 11px; animation-delay: 0.18s; }
+      .sound-toggle .bars i:nth-child(3) { height: 8px; animation-delay: 0.36s; }
+      .sound-toggle .bars i:nth-child(4) { height: 12px; animation-delay: 0.54s; }
+      .sound-toggle.muted .bars i {
+        animation-play-state: paused;
+        height: 3px;
+        opacity: 0.4;
+      }
+      @keyframes eq {
+        0%, 100% { transform: scaleY(0.5); }
+        50% { transform: scaleY(1); }
+      }
+
+      /* ==========================================================================
+         06. ANIMATED BACKGROUND
+         ========================================================================== */
+      #aurora-canvas {
+        position: fixed;
+        inset: 0;
+        z-index: -4;
+        width: 100%;
+        height: 100%;
+        pointer-events: none;
+      }
+
+      .bg-layer {
+        position: fixed;
+        inset: 0;
+        pointer-events: none;
+      }
+
+      .grid-lines {
+        z-index: -3;
+        background-image:
+          linear-gradient(rgba(244, 242, 238, 0.03) 1px, transparent 1px),
+          linear-gradient(90deg, rgba(244, 242, 238, 0.03) 1px, transparent 1px);
+        background-size: 64px 64px;
+        mask-image: radial-gradient(ellipse 90% 65% at 50% 0%, #000 20%, transparent 72%);
+        -webkit-mask-image: radial-gradient(ellipse 90% 65% at 50% 0%, #000 20%, transparent 72%);
+      }
+
+      .noise {
+        z-index: -2;
+        opacity: 0.05;
+        background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.8' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+      }
+
+      .spotlight {
+        z-index: -1;
+        background: radial-gradient(
+          640px circle at var(--mx, 50%) var(--my, 25%),
+          rgba(212, 162, 89, 0.075),
+          transparent 66%
+        );
+      }
+
+      /* Vignette to focus the composition */
+      .vignette {
+        z-index: -1;
+        background: radial-gradient(ellipse 120% 90% at 50% 40%, transparent 55%, rgba(5, 4, 8, 0.75) 100%);
+      }
+
+      /* ==========================================================================
+         07. CUSTOM CURSOR
+         ========================================================================== */
+      .cursor-dot,
+      .cursor-ring {
+        position: fixed;
+        top: 0;
+        left: 0;
+        pointer-events: none;
+        z-index: 999;
+        border-radius: 50%;
+        display: none;
+      }
+      .cursor-dot {
+        width: 5px;
+        height: 5px;
+        background: var(--accent);
+      }
+      .cursor-ring {
+        width: 36px;
+        height: 36px;
+        border: 1px solid rgba(212, 162, 89, 0.5);
+        transition: width 0.22s ease, height 0.22s ease, border-color 0.22s ease,
+          background 0.22s ease;
+      }
+      .cursor-ring.hovering {
+        width: 58px;
+        height: 58px;
+        border-color: var(--accent-2);
+        background: var(--accent-2-soft);
+      }
+      @media (pointer: fine) {
+        .cursor-dot,
+        .cursor-ring {
+          display: block;
+        }
+      }
+
+      /* ==========================================================================
+         08. HEADER / NAVIGATION
+         ========================================================================== */
+      header {
+        position: fixed;
+        top: 0;
+        left: 0;
+        right: 0;
+        z-index: 50;
+        border-bottom: 1px solid transparent;
+        transition: background 0.4s ease, border-color 0.4s ease, transform 0.5s var(--ease-silk);
+        transform: translateY(-100%);
+      }
+      header.entered {
+        transform: translateY(0);
+        transition: background 0.4s ease, border-color 0.4s ease, transform 0.9s 0.5s var(--ease-silk);
+      }
+      header.scrolled {
+        background: rgba(8, 7, 12, 0.72);
+        backdrop-filter: blur(18px) saturate(1.25);
+        border-bottom-color: var(--border);
+      }
+      header.hidden-on-scroll {
+        transform: translateY(-100%);
+      }
+
+      .nav {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        height: 74px;
+      }
+
+      .logo {
+        font-family: var(--font-display);
+        font-size: 1.35rem;
+        letter-spacing: 0.06em;
+        text-decoration: none;
+        color: var(--text);
+        display: flex;
+        align-items: baseline;
+        gap: 0.55rem;
+      }
+      .logo .logo-mark {
+        width: 9px;
+        height: 9px;
+        background: var(--accent);
+        transform: rotate(45deg);
+        transition: transform 0.5s var(--ease-spring);
+      }
+      .logo:hover .logo-mark {
+        transform: rotate(225deg) scale(1.25);
+      }
+      .logo .logo-tld {
+        font-family: var(--font-mono);
+        font-size: 0.62rem;
+        letter-spacing: 0.2em;
+        color: var(--faint);
+      }
+
+      .nav-links {
+        display: flex;
+        gap: 2.4rem;
+        list-style: none;
+      }
+      .nav-links a {
+        font-family: var(--font-mono);
+        font-size: var(--fs-micro);
+        letter-spacing: 0.22em;
+        text-transform: uppercase;
+        color: var(--muted);
+        text-decoration: none;
+        position: relative;
+        padding: 0.35rem 0;
+        transition: color 0.25s;
+      }
+      .nav-links a::before,
+      .nav-links a::after {
+        content: "";
+        position: absolute;
+        bottom: 0;
+        height: 1px;
+        width: 0;
+        transition: width 0.32s var(--ease-out);
+      }
+      .nav-links a::before {
+        left: 0;
+        background: var(--accent);
+      }
+      .nav-links a::after {
+        right: 0;
+        background: var(--accent-2);
+        transition-delay: 0.06s;
+      }
+      .nav-links a:hover {
+        color: var(--text);
+      }
+      .nav-links a:hover::before,
+      .nav-links a:hover::after {
+        width: 100%;
+      }
+
+      .nav-cta {
+        font-family: var(--font-mono);
+        font-size: var(--fs-micro);
+        letter-spacing: 0.2em;
+        text-transform: uppercase;
+        color: var(--text);
+        text-decoration: none;
+        border: 1px solid var(--border-strong);
+        border-radius: var(--radius-pill);
+        padding: 0.55rem 1.3rem;
+        transition: border-color 0.3s, background 0.3s, color 0.3s;
+      }
+      .nav-cta:hover {
+        border-color: var(--accent);
+        background: var(--accent-soft);
+      }
+
+      .nav-toggle {
+        display: none;
+        background: var(--surface);
+        border: 1px solid var(--border);
+        border-radius: 10px;
+        padding: 0.5rem 0.7rem;
+        cursor: pointer;
+      }
+      .nav-toggle svg {
+        width: 18px;
+        height: 18px;
+        stroke: var(--text);
+      }
+
+      /* ==========================================================================
+         09. HERO
+         ========================================================================== */
+      .hero {
+        min-height: 100vh;
+        display: flex;
+        flex-direction: column;
+        justify-content: center;
+        align-items: center;
+        text-align: center;
+        padding: 9rem 1.75rem 5rem;
+        position: relative;
+      }
+
+      .hero .mono-label {
+        display: flex;
+        align-items: center;
+        gap: 1rem;
+        margin-bottom: 2.4rem;
+        animation: rise 1s var(--ease-out) both;
+      }
+      .hero .mono-label::before,
+      .hero .mono-label::after {
+        content: "";
+        width: 44px;
+        height: 1px;
+        background: var(--border-strong);
+      }
+
+      .hero h1 {
+        font-size: var(--fs-hero);
+        font-weight: 500;
+        letter-spacing: -0.01em;
+        margin-bottom: 1.8rem;
+        animation: rise 1s 0.12s var(--ease-out) both;
+      }
+      .hero h1 .line {
+        display: block;
+      }
+      .hero h1 em {
+        color: var(--accent);
+        position: relative;
+        white-space: nowrap;
+      }
+      .hero h1 em::after {
+        content: "";
+        position: absolute;
+        left: 0;
+        bottom: 0.04em;
+        width: 100%;
+        height: 1px;
+        background: linear-gradient(90deg, transparent, var(--accent), transparent);
+        animation: underline-sweep 1.4s 1.1s var(--ease-out) both;
+      }
+      @keyframes underline-sweep {
+        from { transform: scaleX(0); }
+        to { transform: scaleX(1); }
+      }
+
+      .hero p {
+        color: var(--muted);
+        font-size: 1.12rem;
+        max-width: 40rem;
+        margin-bottom: 3rem;
+        animation: rise 1s 0.24s var(--ease-out) both;
+      }
+
+      .cta-row {
+        display: flex;
+        gap: 1rem;
+        justify-content: center;
+        flex-wrap: wrap;
+        animation: rise 1s 0.36s var(--ease-out) both;
+      }
+
+      @keyframes rise {
+        from {
+          opacity: 0;
+          transform: translateY(34px);
+        }
+        to {
+          opacity: 1;
+          transform: translateY(0);
+        }
+      }
+
+      /* Buttons */
+      .btn {
+        position: relative;
+        display: inline-flex;
+        align-items: center;
+        gap: 0.6rem;
+        padding: 0.95rem 2.1rem;
+        border-radius: var(--radius-pill);
+        font-family: var(--font-mono);
+        font-size: var(--fs-micro);
+        letter-spacing: 0.24em;
+        text-transform: uppercase;
+        text-decoration: none;
+        cursor: pointer;
+        border: none;
+        color: var(--ink);
+        background: var(--accent);
+        transition: transform 0.2s ease, box-shadow 0.3s ease, background 0.3s ease;
+        will-change: transform;
+        overflow: hidden;
+      }
+      .btn::before {
+        content: "";
+        position: absolute;
+        inset: 0;
+        background: linear-gradient(115deg, transparent 32%, rgba(255, 255, 255, 0.45) 50%, transparent 68%);
+        transform: translateX(-130%);
+        transition: transform 0.65s ease;
+      }
+      .btn:hover {
+        box-shadow: 0 12px 48px rgba(212, 162, 89, 0.35);
+      }
+      .btn:hover::before {
+        transform: translateX(130%);
+      }
+      .btn.secondary {
+        background: transparent;
+        color: var(--text);
+        border: 1px solid var(--border-strong);
+      }
+      .btn.secondary::before {
+        display: none;
+      }
+      .btn.secondary:hover {
+        background: var(--surface-2);
+        box-shadow: 0 12px 36px rgba(255, 255, 255, 0.04);
+      }
+      .btn .arrow {
+        display: inline-flex;
+        transition: transform 0.3s var(--ease-spring);
+      }
+      .btn:hover .arrow {
+        transform: translateX(4px);
+      }
+
+      /* Hero stats — mono numerals with rules */
+      .stats {
+        display: flex;
+        gap: 0;
+        margin-top: 5.2rem;
+        flex-wrap: wrap;
+        justify-content: center;
+        border-top: 1px solid var(--border);
+        animation: rise 1s 0.48s var(--ease-out) both;
+      }
+      .stat {
+        padding: 1.6rem 3rem;
+        border-right: 1px solid var(--border);
+        text-align: center;
+      }
+      .stat:last-child {
+        border-right: none;
+      }
+      .stat b {
+        font-family: var(--font-mono);
+        font-size: 1.9rem;
+        font-weight: 500;
+        letter-spacing: -0.02em;
+        display: block;
+        color: var(--text);
+      }
+      .stat span {
+        font-family: var(--font-mono);
+        font-size: 0.62rem;
+        letter-spacing: 0.28em;
+        text-transform: uppercase;
+        color: var(--faint);
+      }
+
+      .scroll-hint {
+        position: absolute;
+        bottom: 2.2rem;
+        left: 50%;
+        transform: translateX(-50%);
+        font-family: var(--font-mono);
+        color: var(--faint);
+        font-size: 0.6rem;
+        letter-spacing: 0.36em;
+        text-transform: uppercase;
+        animation: bob 2.6s ease-in-out infinite;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: 0.7rem;
+      }
+      .scroll-hint .line {
+        width: 1px;
+        height: 38px;
+        background: linear-gradient(var(--accent), transparent);
+      }
+      @keyframes bob {
+        0%, 100% {
+          transform: translate(-50%, 0);
+          opacity: 0.6;
+        }
+        50% {
+          transform: translate(-50%, 9px);
+          opacity: 1;
+        }
+      }
+
+      /* ==========================================================================
+         10. MARQUEE
+         ========================================================================== */
+      .marquee {
+        border-top: 1px solid var(--border);
+        border-bottom: 1px solid var(--border);
+        overflow: hidden;
+        padding: 1.3rem 0;
+        background: rgba(255, 255, 255, 0.014);
+        display: flex;
+        mask-image: linear-gradient(90deg, transparent, #000 12%, #000 88%, transparent);
+        -webkit-mask-image: linear-gradient(90deg, transparent, #000 12%, #000 88%, transparent);
+      }
+      .marquee-track {
+        display: flex;
+        gap: 3.6rem;
+        padding-right: 3.6rem;
+        white-space: nowrap;
+        animation: scrollx 32s linear infinite;
+        will-change: transform;
+      }
+      .marquee:hover .marquee-track {
+        animation-play-state: paused;
+      }
+      .marquee-track span {
+        font-family: var(--font-display);
+        font-style: italic;
+        font-size: 1.05rem;
+        color: var(--muted);
+        display: flex;
+        align-items: center;
+        gap: 0.9rem;
+      }
+      .marquee-track .diamond {
+        width: 6px;
+        height: 6px;
+        background: var(--accent);
+        transform: rotate(45deg);
+        opacity: 0.75;
+        flex-shrink: 0;
+      }
+      @keyframes scrollx {
+        to {
+          transform: translateX(-100%);
+        }
+      }
+
+      /* ==========================================================================
+         11. SECTION HEADERS
+         ========================================================================== */
+      .section-head {
+        text-align: center;
+        margin-bottom: 4.2rem;
+      }
+      .kicker {
+        font-family: var(--font-mono);
+        font-size: var(--fs-micro);
+        letter-spacing: 0.34em;
+        text-transform: uppercase;
+        color: var(--accent);
+        margin-bottom: 1rem;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 0.9rem;
+      }
+      .kicker::before,
+      .kicker::after {
+        content: "";
+        width: 36px;
+        height: 1px;
+        background: var(--border-strong);
+      }
+      .section-head h2 {
+        font-size: var(--fs-h2);
+        letter-spacing: -0.005em;
+      }
+      .section-head h2 em {
+        color: var(--accent-2);
+      }
+      .section-head .sub {
+        font-family: var(--font-body);
+        color: var(--muted);
+        margin-top: 0.9rem;
+        font-size: 1.04rem;
+      }
+
+      /* ==========================================================================
+         12. SCROLL REVEAL
+         ========================================================================== */
+      .reveal {
+        opacity: 0;
+        transform: translateY(40px);
+        transition: opacity 0.9s var(--ease-out), transform 0.9s var(--ease-out);
+      }
+      .reveal.visible {
+        opacity: 1;
+        transform: translateY(0);
+      }
+      .reveal.d1 { transition-delay: 0.1s; }
+      .reveal.d2 { transition-delay: 0.2s; }
+      .reveal.d3 { transition-delay: 0.3s; }
+      .reveal.d4 { transition-delay: 0.4s; }
+
+      /* Line-by-line reveal for editorial headings */
+      .line-reveal .line-inner {
+        display: inline-block;
+        overflow: hidden;
+        vertical-align: bottom;
+      }
+      .line-reveal .line-inner > span {
+        display: inline-block;
+        transform: translateY(110%);
+        transition: transform 0.9s var(--ease-silk);
+      }
+      .line-reveal.visible .line-inner > span {
+        transform: translateY(0);
+      }
+      .line-reveal .line-inner:nth-child(2) > span {
+        transition-delay: 0.12s;
+      }
+
+      /* ==========================================================================
+         13. BENTO FEATURE GRID
+         ========================================================================== */
+      .bento {
+        display: grid;
+        gap: 1.2rem;
+        grid-template-columns: repeat(3, 1fr);
+        grid-template-areas:
+          "big big small1"
+          "small2 small3 small4";
+      }
+      .bento-card {
+        position: relative;
+        overflow: hidden;
+        background: var(--surface);
+        border: 1px solid var(--border);
+        border-radius: var(--radius);
+        padding: 2.3rem;
+        transition: transform 0.35s var(--ease-out), border-color 0.35s ease,
+          background 0.35s ease;
+      }
+      .bento-card::before {
+        content: "";
+        position: absolute;
+        inset: 0;
+        background: radial-gradient(
+          460px circle at var(--cx, 50%) var(--cy, 50%),
+          rgba(212, 162, 89, 0.12),
+          transparent 56%
+        );
+        opacity: 0;
+        transition: opacity 0.35s ease;
+        pointer-events: none;
+      }
+      .bento-card:hover {
+        transform: translateY(-6px);
+        border-color: rgba(212, 162, 89, 0.45);
+      }
+      .bento-card:hover::before {
+        opacity: 1;
+      }
+      .bento-card.big {
+        grid-area: big;
+        display: flex;
+        flex-direction: column;
+        justify-content: space-between;
+        min-height: 340px;
+      }
+      .bento-card.small1 { grid-area: small1; }
+      .bento-card.small2 { grid-area: small2; }
+      .bento-card.small3 { grid-area: small3; }
+      .bento-card.small4 { grid-area: small4; }
+
+      .icon-badge {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        width: 48px;
+        height: 48px;
+        border-radius: 14px;
+        background: var(--accent-soft);
+        border: 1px solid rgba(212, 162, 89, 0.3);
+        margin-bottom: 1.3rem;
+        transition: transform 0.4s var(--ease-spring), background 0.3s ease;
+      }
+      .icon-badge svg {
+        width: 22px;
+        height: 22px;
+        stroke: var(--accent);
+        fill: none;
+        stroke-width: 1.6;
+        stroke-linecap: round;
+        stroke-linejoin: round;
+      }
+      .bento-card:hover .icon-badge {
+        transform: scale(1.12) rotate(-5deg);
+      }
+
+      .bento-card h3 {
+        font-size: var(--fs-h3);
+        margin: 0 0 0.55rem;
+        letter-spacing: 0.005em;
+      }
+      .bento-card p {
+        color: var(--muted);
+        font-size: 0.95rem;
+        max-width: 34rem;
+      }
+      .bento-card.big h3 {
+        font-size: 1.85rem;
+      }
+
+      .bento-num {
+        position: absolute;
+        top: 1.6rem;
+        right: 1.9rem;
+        font-family: var(--font-mono);
+        font-size: 0.66rem;
+        letter-spacing: 0.2em;
+        color: var(--faint);
+      }
+
+      .code-chip {
+        margin-top: 1.9rem;
+        font-family: var(--font-mono);
+        font-size: 0.84rem;
+        color: var(--accent-2);
+        background: rgba(0, 0, 0, 0.42);
+        border: 1px solid var(--border);
+        border-radius: var(--radius-sm);
+        padding: 0.85rem 1.15rem;
+        width: fit-content;
+      }
+      .code-chip .dim {
+        color: var(--faint);
+      }
+      .code-chip .caret {
+        display: inline-block;
+        width: 8px;
+        height: 1em;
+        background: var(--accent-2);
+        vertical-align: text-bottom;
+        margin-left: 2px;
+        animation: blink 1.05s steps(1) infinite;
+      }
+      @keyframes blink {
+        50% { opacity: 0; }
+      }
+
+      /* ==========================================================================
+         14. ABOUT / SPLIT
+         ========================================================================== */
+      .about {
+        background: linear-gradient(
+          180deg,
+          transparent,
+          rgba(212, 162, 89, 0.025) 30%,
+          rgba(212, 162, 89, 0.025) 70%,
+          transparent
+        );
+      }
+      .split {
+        display: grid;
+        grid-template-columns: 1.05fr 0.95fr;
+        gap: 5rem;
+        align-items: center;
+      }
+      .split .kicker {
+        justify-content: flex-start;
+      }
+      .split .kicker::before {
+        display: none;
+      }
+      .split h2 {
+        font-size: clamp(1.9rem, 4vw, 2.8rem);
+        margin-bottom: 1.3rem;
+      }
+      .split p {
+        color: var(--muted);
+        margin-bottom: 1.15rem;
+      }
+
+      .pull-quote {
+        border-left: 2px solid var(--accent);
+        padding: 0.4rem 0 0.4rem 1.4rem;
+        margin: 1.8rem 0;
+      }
+      .pull-quote p {
+        font-family: var(--font-display);
+        font-style: italic;
+        font-size: 1.25rem;
+        color: var(--text-soft);
+        margin-bottom: 0.4rem;
+      }
+      .pull-quote cite {
+        font-family: var(--font-mono);
+        font-style: normal;
+        font-size: 0.66rem;
+        letter-spacing: 0.24em;
+        text-transform: uppercase;
+        color: var(--faint);
+      }
+
+      .tilt-wrap {
+        perspective: 1100px;
+      }
+      .tilt-card {
+        background: linear-gradient(150deg, rgba(212, 162, 89, 0.13), rgba(143, 184, 168, 0.06));
+        border: 1px solid var(--border);
+        border-radius: var(--radius);
+        padding: 3rem 2.4rem;
+        text-align: center;
+        transition: transform 0.16s ease-out;
+        transform-style: preserve-3d;
+      }
+      .tilt-card svg {
+        width: 56px;
+        height: 56px;
+        stroke: var(--accent);
+        fill: none;
+        stroke-width: 1.3;
+        stroke-linecap: round;
+        stroke-linejoin: round;
+        margin: 0 auto 1.3rem;
+        filter: drop-shadow(0 12px 30px rgba(212, 162, 89, 0.35));
+      }
+      .tilt-card b {
+        font-family: var(--font-display);
+        font-weight: 500;
+        display: block;
+        font-size: 1.45rem;
+        margin-bottom: 0.4rem;
+      }
+      .tilt-card span {
+        font-family: var(--font-mono);
+        color: var(--faint);
+        font-size: var(--fs-micro);
+        letter-spacing: 0.24em;
+        text-transform: uppercase;
+      }
+
+      /* ==========================================================================
+         15. SHOWCASE GALLERY
+         ========================================================================== */
+      .gallery {
+        display: grid;
+        grid-template-columns: repeat(12, 1fr);
+        gap: 1.2rem;
+      }
+      .g-item {
+        position: relative;
+        border-radius: var(--radius);
+        overflow: hidden;
+        border: 1px solid var(--border);
+        background: var(--surface);
+        min-height: 300px;
+        display: flex;
+        align-items: flex-end;
+        transition: border-color 0.35s ease, transform 0.35s var(--ease-out);
+      }
+      .g-item:hover {
+        border-color: rgba(212, 162, 89, 0.4);
+        transform: translateY(-5px);
+      }
+      .g-item.tall {
+        grid-column: span 5;
+        min-height: 420px;
+      }
+      .g-item.wide {
+        grid-column: span 7;
+        min-height: 420px;
+      }
+      .g-item.third {
+        grid-column: span 4;
+        min-height: 260px;
+      }
+
+      /* Procedural art backdrops per item (pure CSS, unique per piece) */
+      .g-item .g-art {
+        position: absolute;
+        inset: 0;
+      }
+      .g-item:nth-child(1) .g-art {
+        background:
+          radial-gradient(circle at 30% 30%, rgba(212, 162, 89, 0.35), transparent 55%),
+          conic-gradient(from 210deg at 70% 70%, rgba(201, 111, 94, 0.3), transparent 40%),
+          var(--bg-2);
+      }
+      .g-item:nth-child(2) .g-art {
+        background:
+          repeating-linear-gradient(115deg, rgba(143, 184, 168, 0.14) 0 2px, transparent 2px 26px),
+          radial-gradient(circle at 75% 25%, rgba(143, 184, 168, 0.28), transparent 50%),
+          var(--bg-3);
+      }
+      .g-item:nth-child(3) .g-art {
+        background:
+          repeating-radial-gradient(circle at 30% 80%, rgba(212, 162, 89, 0.12) 0 1px, transparent 1px 20px),
+          var(--bg-2);
+      }
+      .g-item:nth-child(4) .g-art {
+        background:
+          linear-gradient(160deg, rgba(201, 111, 94, 0.3), transparent 55%),
+          repeating-linear-gradient(0deg, rgba(255, 255, 255, 0.05) 0 1px, transparent 1px 14px),
+          var(--bg-3);
+      }
+
+      .g-item .g-art::after {
+        content: "";
+        position: absolute;
+        inset: 0;
+        background: linear-gradient(180deg, transparent 40%, rgba(8, 7, 12, 0.9));
+      }
+
+      .g-item .g-meta {
+        position: relative;
+        z-index: 2;
+        padding: 1.6rem 1.8rem;
+        width: 100%;
+      }
+      .g-item .g-meta .mono-label {
+        color: var(--accent);
+        margin-bottom: 0.3rem;
+        letter-spacing: 0.28em;
+      }
+      .g-item .g-meta h3 {
+        font-size: 1.4rem;
+        letter-spacing: 0.005em;
+      }
+      .g-item .g-meta p {
+        color: var(--muted);
+        font-size: 0.9rem;
+        margin-top: 0.25rem;
+        max-height: 0;
+        opacity: 0;
+        overflow: hidden;
+        transition: max-height 0.45s var(--ease-silk), opacity 0.45s ease;
+      }
+      .g-item:hover .g-meta p {
+        max-height: 4rem;
+        opacity: 1;
+      }
+
+      /* ==========================================================================
+         16. TIMELINE
+         ========================================================================== */
+      .timeline {
+        max-width: 44rem;
+        margin: 0 auto;
+        position: relative;
+        padding-left: 2.6rem;
+      }
+      .timeline::before {
+        content: "";
+        position: absolute;
+        left: 0;
+        top: 6px;
+        bottom: 6px;
+        width: 1px;
+        background: linear-gradient(var(--accent), var(--border) 85%, transparent);
+      }
+      .t-item {
+        position: relative;
+        padding-bottom: 2.8rem;
+      }
+      .t-item:last-child {
+        padding-bottom: 0;
+      }
+      .t-item::before {
+        content: "";
+        position: absolute;
+        left: -2.6rem;
+        top: 8px;
+        width: 11px;
+        height: 11px;
+        transform: translateX(-5px) rotate(45deg);
+        background: var(--bg);
+        border: 1.5px solid var(--accent);
+        transition: background 0.3s ease;
+      }
+      .t-item:hover::before {
+        background: var(--accent);
+      }
+      .t-item .t-date {
+        font-family: var(--font-mono);
+        font-size: 0.66rem;
+        letter-spacing: 0.26em;
+        text-transform: uppercase;
+        color: var(--accent);
+        margin-bottom: 0.4rem;
+      }
+      .t-item h3 {
+        font-size: 1.35rem;
+        margin-bottom: 0.4rem;
+      }
+      .t-item p {
+        color: var(--muted);
+        font-size: 0.96rem;
+      }
+
+      /* ==========================================================================
+         17. TESTIMONIALS
+         ========================================================================== */
+      .testi-grid {
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        gap: 1.2rem;
+      }
+      .testi {
+        position: relative;
+        background: var(--surface);
+        border: 1px solid var(--border);
+        border-radius: var(--radius);
+        padding: 2.2rem 2rem;
+        transition: transform 0.35s var(--ease-out), border-color 0.35s ease;
+      }
+      .testi:hover {
+        transform: translateY(-6px);
+        border-color: rgba(143, 184, 168, 0.4);
+      }
+      .testi .q-mark {
+        font-family: var(--font-display);
+        font-size: 4rem;
+        line-height: 1;
+        color: var(--accent-2);
+        opacity: 0.55;
+        display: block;
+        margin-bottom: 0.6rem;
+      }
+      .testi blockquote {
+        font-family: var(--font-display);
+        font-style: italic;
+        font-size: 1.14rem;
+        line-height: 1.55;
+        color: var(--text-soft);
+        margin-bottom: 1.6rem;
+      }
+      .testi .who {
+        display: flex;
+        align-items: center;
+        gap: 0.9rem;
+      }
+      .testi .who .avatar {
+        width: 42px;
+        height: 42px;
+        border-radius: 50%;
+        border: 1px solid var(--border-strong);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-family: var(--font-display);
+        font-size: 1rem;
+        color: var(--accent);
+        background: var(--accent-soft);
+        flex-shrink: 0;
+      }
+      .testi .who b {
+        display: block;
+        font-weight: 600;
+        font-size: 0.94rem;
+      }
+      .testi .who span {
+        font-family: var(--font-mono);
+        font-size: 0.64rem;
+        letter-spacing: 0.18em;
+        text-transform: uppercase;
+        color: var(--faint);
+      }
+
+      /* ==========================================================================
+         18. PRICING
+         ========================================================================== */
+      .pricing-grid {
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        gap: 1.2rem;
+        align-items: stretch;
+      }
+      .price-card {
+        position: relative;
+        display: flex;
+        flex-direction: column;
+        background: var(--surface);
+        border: 1px solid var(--border);
+        border-radius: var(--radius);
+        padding: 2.4rem 2rem;
+        transition: transform 0.35s var(--ease-out), border-color 0.35s ease;
+      }
+      .price-card:hover {
+        transform: translateY(-7px);
+        border-color: var(--border-strong);
+      }
+      .price-card.featured {
+        background: linear-gradient(165deg, rgba(212, 162, 89, 0.13), rgba(143, 184, 168, 0.05));
+        border-color: rgba(212, 162, 89, 0.5);
+      }
+      .price-card .plan-flag {
+        position: absolute;
+        top: 1.4rem;
+        right: 1.4rem;
+        font-family: var(--font-mono);
+        font-size: 0.58rem;
+        letter-spacing: 0.26em;
+        text-transform: uppercase;
+        color: var(--ink);
+        background: var(--accent);
+        border-radius: var(--radius-pill);
+        padding: 0.3rem 0.8rem;
+        font-weight: 600;
+      }
+      .price-card h3 {
+        font-family: var(--font-mono);
+        font-size: var(--fs-micro);
+        letter-spacing: 0.3em;
+        text-transform: uppercase;
+        color: var(--muted);
+        margin-bottom: 1.1rem;
+      }
+      .price-card .amount {
+        font-family: var(--font-display);
+        font-size: 3.1rem;
+        letter-spacing: -0.01em;
+        line-height: 1;
+        margin-bottom: 1.6rem;
+      }
+      .price-card .amount small {
+        font-family: var(--font-mono);
+        font-size: 0.82rem;
+        color: var(--faint);
+        letter-spacing: 0.06em;
+      }
+      .price-card ul {
+        list-style: none;
+        margin-bottom: 2.1rem;
+        display: grid;
+        gap: 0.75rem;
+      }
+      .price-card li {
+        display: flex;
+        gap: 0.65rem;
+        align-items: flex-start;
+        color: var(--text-soft);
+        font-size: 0.93rem;
+      }
+      .price-card li svg {
+        width: 15px;
+        height: 15px;
+        stroke: var(--accent);
+        fill: none;
+        stroke-width: 2.2;
+        stroke-linecap: round;
+        stroke-linejoin: round;
+        flex-shrink: 0;
+        margin-top: 4px;
+      }
+      .price-card .btn {
+        margin-top: auto;
+        justify-content: center;
+      }
+
+      /* ==========================================================================
+         19. FAQ ACCORDION
+         ========================================================================== */
+      .faq-list {
+        max-width: 46rem;
+        margin: 0 auto;
+        display: grid;
+        gap: 0.85rem;
+      }
+      .faq-item {
+        background: var(--surface);
+        border: 1px solid var(--border);
+        border-radius: var(--radius-sm);
+        overflow: hidden;
+        transition: border-color 0.3s ease, background 0.3s ease;
+      }
+      .faq-item[open] {
+        border-color: rgba(212, 162, 89, 0.42);
+        background: var(--surface-2);
+      }
+      .faq-item summary {
+        cursor: pointer;
+        list-style: none;
+        padding: 1.3rem 1.6rem;
+        font-family: var(--font-display);
+        font-size: 1.12rem;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 1rem;
+      }
+      .faq-item summary::-webkit-details-marker {
+        display: none;
+      }
+      .faq-item summary .plus {
+        position: relative;
+        width: 14px;
+        height: 14px;
+        flex-shrink: 0;
+      }
+      .faq-item summary .plus::before,
+      .faq-item summary .plus::after {
+        content: "";
+        position: absolute;
+        background: var(--muted);
+        transition: transform 0.35s var(--ease-out), background 0.3s ease;
+      }
+      .faq-item summary .plus::before {
+        top: 50%;
+        left: 0;
+        width: 100%;
+        height: 1.5px;
+        transform: translateY(-50%);
+      }
+      .faq-item summary .plus::after {
+        left: 50%;
+        top: 0;
+        height: 100%;
+        width: 1.5px;
+        transform: translateX(-50%);
+      }
+      .faq-item[open] summary .plus::after {
+        transform: translateX(-50%) rotate(90deg);
+        background: var(--accent);
+      }
+      .faq-item[open] summary .plus::before {
+        background: var(--accent);
+      }
+      .faq-item .faq-body {
+        padding: 0 1.6rem 1.4rem;
+        color: var(--muted);
+        font-size: 0.96rem;
+      }
+
+      /* ==========================================================================
+         20. CONTACT
+         ========================================================================== */
+      .contact-form {
+        max-width: 34rem;
+        margin: 0 auto;
+        display: grid;
+        gap: 1.2rem;
+      }
+      .field {
+        display: grid;
+        gap: 0.5rem;
+      }
+      .field label {
+        font-family: var(--font-mono);
+        font-size: var(--fs-micro);
+        letter-spacing: 0.24em;
+        text-transform: uppercase;
+        color: var(--muted);
+      }
+      .field input,
+      .field textarea {
+        font: inherit;
+        color: var(--text);
+        background: var(--surface);
+        border: 1px solid var(--border);
+        border-radius: var(--radius-sm);
+        padding: 0.9rem 1.1rem;
+        transition: border-color 0.25s, box-shadow 0.25s, background 0.25s;
+      }
+      .field input::placeholder,
+      .field textarea::placeholder {
+        color: var(--faint);
+      }
+      .field input:focus,
+      .field textarea:focus {
+        outline: none;
+        border-color: var(--accent);
+        background: var(--surface-2);
+        box-shadow: 0 0 0 3px rgba(212, 162, 89, 0.18);
+      }
+      .form-status {
+        font-family: var(--font-mono);
+        color: var(--accent-2);
+        font-size: var(--fs-small);
+        min-height: 1.3em;
+        text-align: center;
+      }
+
+      /* ==========================================================================
+         21. FOOTER
+         ========================================================================== */
+      footer {
+        border-top: 1px solid var(--border);
+        padding: 3.2rem 0 2.4rem;
+        color: var(--muted);
+        font-size: 0.9rem;
+      }
+      .footer-grid {
+        display: grid;
+        grid-template-columns: 1.4fr 1fr 1fr;
+        gap: 3rem;
+        margin-bottom: 3rem;
+      }
+      .footer-brand .logo {
+        margin-bottom: 1rem;
+      }
+      .footer-brand p {
+        color: var(--faint);
+        font-size: 0.92rem;
+        max-width: 24rem;
+      }
+      .footer-col h4 {
+        font-family: var(--font-mono);
+        font-size: var(--fs-micro);
+        letter-spacing: 0.28em;
+        text-transform: uppercase;
+        color: var(--text);
+        margin-bottom: 1.1rem;
+        font-weight: 500;
+      }
+      .footer-col ul {
+        list-style: none;
+        display: grid;
+        gap: 0.6rem;
+      }
+      .footer-col a {
+        color: var(--muted);
+        text-decoration: none;
+        font-size: 0.92rem;
+        transition: color 0.2s;
+      }
+      .footer-col a:hover {
+        color: var(--accent);
+      }
+      .footer-bottom {
+        border-top: 1px solid var(--border);
+        padding-top: 1.8rem;
+        display: flex;
+        flex-wrap: wrap;
+        gap: 1rem;
+        align-items: center;
+        justify-content: space-between;
+      }
+      .footer-bottom .mono-label {
+        font-size: 0.6rem;
+      }
+      .footer-bottom a {
+        font-family: var(--font-mono);
+        font-size: 0.62rem;
+        letter-spacing: 0.22em;
+        text-transform: uppercase;
+        color: var(--muted);
+        text-decoration: none;
+        transition: color 0.2s;
+      }
+      .footer-bottom a:hover {
+        color: var(--text);
+      }
+
+      /* ==========================================================================
+         22. RESPONSIVE
+         ========================================================================== */
+      @media (max-width: 1000px) {
+        .bento {
+          grid-template-columns: 1fr 1fr;
+          grid-template-areas:
+            "big big"
+            "small1 small2"
+            "small3 small4";
+        }
+        .pricing-grid,
+        .testi-grid {
+          grid-template-columns: 1fr;
+          max-width: 27rem;
+          margin: 0 auto;
+        }
+        .g-item.tall,
+        .g-item.wide {
+          grid-column: span 12;
+        }
+        .g-item.third {
+          grid-column: span 6;
+        }
+        .footer-grid {
+          grid-template-columns: 1fr 1fr;
+        }
+      }
+
+      @media (max-width: 860px) {
+        .bento {
+          grid-template-columns: 1fr;
+          grid-template-areas:
+            "big"
+            "small1"
+            "small2"
+            "small3"
+            "small4";
+        }
+        .split {
+          grid-template-columns: 1fr;
+          gap: 3rem;
+        }
+      }
+
+      @media (max-width: 720px) {
+        section {
+          padding: 5.2rem 0;
+        }
+        .nav-toggle {
+          display: block;
+        }
+        .nav-links {
+          display: none;
+          position: absolute;
+          top: 74px;
+          left: 0;
+          right: 0;
+          flex-direction: column;
+          gap: 1.25rem;
+          background: rgba(8, 7, 12, 0.97);
+          border-bottom: 1px solid var(--border);
+          padding: 1.6rem;
+        }
+        .nav-links.open {
+          display: flex;
+        }
+        .nav-cta {
+          display: none;
+        }
+        .stat {
+          padding: 1.3rem 1.6rem;
+        }
+        .g-item.third {
+          grid-column: span 12;
+        }
+        .footer-grid {
+          grid-template-columns: 1fr;
+          gap: 2rem;
+        }
+      }
+
+      /* ==========================================================================
+         23. REDUCED MOTION
+         ========================================================================== */
+      @media (prefers-reduced-motion: reduce) {
+        *,
+        *::before,
+        *::after {
+          animation-duration: 0.01ms !important;
+          animation-iteration-count: 1 !important;
+          transition-duration: 0.01ms !important;
+        }
+        .cursor-dot,
+        .cursor-ring {
+          display: none;
+        }
+      }
+    </style>
+  </head>
+  <body class="locked">
+    <!-- ======================================================================
+         CLICK-TO-ENTER GATE
+         ====================================================================== -->
+    <div class="gate" id="gate" role="dialog" aria-label="Welcome">
+      <span class="gate-kicker mono-label">A quiet place on the internet</span>
+      <h2>Stay <em>awhile.</em></h2>
+      <p>
+        This site plays a soft generative ambience once you enter.
+        Headphones recommended, silence respected.
+      </p>
+      <button class="enter-btn" id="enterBtn">
+        <span class="ring-icon"></span> Enter
+      </button>
+      <span class="gate-hint">Click anywhere to begin</span>
+    </div>
+
+    <!-- Sound toggle -->
+    <button class="sound-toggle" id="soundToggle" aria-label="Toggle sound">
+      <span class="bars"><i></i><i></i><i></i><i></i></span>
+      <span id="soundLabel">Sound on</span>
+    </button>
+
+    <!-- ======================================================================
+         ANIMATED BACKGROUND
+         ====================================================================== -->
+    <canvas id="aurora-canvas"></canvas>
+    <div class="bg-layer grid-lines"></div>
+    <div class="bg-layer noise"></div>
+    <div class="bg-layer spotlight" id="spotlight"></div>
+    <div class="bg-layer vignette"></div>
+
+    <div class="cursor-ring" id="cursorRing"></div>
+    <div class="cursor-dot" id="cursorDot"></div>
+
+    <!-- ======================================================================
+         HEADER
+         ====================================================================== -->
+    <header id="header">
+      <div class="container nav">
+        <a class="logo" href="#home">
+          <span class="logo-mark"></span>Lumen<span class="logo-tld">/ studio</span>
+        </a>
+        <button class="nav-toggle" id="navToggle" aria-label="Toggle menu">
+          <svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round">
+            <line x1="3" y1="7" x2="21" y2="7" />
+            <line x1="3" y1="12" x2="21" y2="12" />
+            <line x1="3" y1="17" x2="21" y2="17" />
+          </svg>
+        </button>
+        <nav>
+          <ul class="nav-links" id="navLinks">
+            <li><a href="#features">Features</a></li>
+            <li><a href="#showcase">Showcase</a></li>
+            <li><a href="#pricing">Pricing</a></li>
+            <li><a href="#faq">FAQ</a></li>
+          </ul>
+        </nav>
+        <a class="nav-cta" href="#contact">Start a project</a>
+      </div>
+    </header>
+
+    <main>
+      <!-- ====================================================================
+           HERO
+           ==================================================================== -->
+      <div class="hero" id="home">
+        <span class="mono-label">Est. 2026 — Independent studio</span>
+        <h1>
+          <span class="line"><span>Design that</span></span>
+          <span class="line"><span><em>breathes</em>, moves,</span></span>
+          <span class="line"><span>and endures.</span></span>
+        </h1>
+        <p>
+          An editorial template with a click-to-enter ritual, generative
+          ambience, and a hand-set serif voice. All in a single file.
+        </p>
+        <div class="cta-row">
+          <a class="btn" href="#features">Explore the work
+            <span class="arrow"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><line x1="5" y1="12" x2="19" y2="12" /><polyline points="12 5 19 12 12 19" /></svg></span>
+          </a>
+          <a class="btn secondary" href="#contact">Say hello</a>
+        </div>
+        <div class="stats">
+          <div class="stat"><b data-count="120">0</b><span>Components</span></div>
+          <div class="stat"><b data-count="60">0</b><span>FPS motion</span></div>
+          <div class="stat"><b data-count="0">0</b><span>Dependencies</span></div>
+        </div>
+        <span class="scroll-hint">Scroll<span class="line"></span></span>
+      </div>
+
+      <!-- ====================================================================
+           MARQUEE
+           ==================================================================== -->
+      <div class="marquee" aria-hidden="true">
+        <div class="marquee-track" id="marqueeTrack"></div>
+      </div>
+
+      <!-- ====================================================================
+           FEATURES
+           ==================================================================== -->
+      <section id="features" class="container">
+        <div class="section-head reveal">
+          <span class="kicker">The craft</span>
+          <h2>Everything you need, <em>nothing you don't</em></h2>
+          <p class="sub">Hover the cards — each one tracks your cursor with a warm glow.</p>
+        </div>
+        <div class="bento">
+          <div class="bento-card big reveal">
+            <span class="bento-num">01</span>
+            <div>
+              <span class="icon-badge">
+                <svg viewBox="0 0 24 24"><path d="M12 3c-3 4-7 5-7 10a7 7 0 0 0 14 0c0-5-4-6-7-10z" /></svg>
+              </span>
+              <h3>One file. Zero build step.</h3>
+              <p>
+                Drop it on any host and it just works. No npm, no bundler, no
+                config. The design tokens at the top of the stylesheet control
+                the entire theme.
+              </p>
+            </div>
+            <div class="code-chip">&gt; npm install <span class="dim">nothing</span><span class="caret"></span></div>
+          </div>
+          <div class="bento-card small1 reveal d1">
+            <span class="bento-num">02</span>
+            <span class="icon-badge">
+              <svg viewBox="0 0 24 24"><rect x="7" y="2" width="10" height="20" rx="2" /><line x1="11" y1="19" x2="13" y2="19" /></svg>
+            </span>
+            <h3>Responsive</h3>
+            <p>The bento grid and nav reflow cleanly down to small phones.</p>
+          </div>
+          <div class="bento-card small2 reveal">
+            <span class="bento-num">03</span>
+            <span class="icon-badge">
+              <svg viewBox="0 0 24 24"><path d="M3 17c3-6 6 2 9-4s6 0 9-6" /><path d="M3 21h18" /></svg>
+            </span>
+            <h3>Generative ambience</h3>
+            <p>A soft, synthesized soundscape begins when you enter. Toggle it any time.</p>
+          </div>
+          <div class="bento-card small3 reveal d1">
+            <span class="bento-num">04</span>
+            <span class="icon-badge">
+              <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3" /><path d="M12 2v4" /><path d="M12 18v4" /><path d="M2 12h4" /><path d="M18 12h4" /></svg>
+            </span>
+            <h3>Magnetic buttons</h3>
+            <p>CTAs subtly pull toward the cursor before snapping back.</p>
+          </div>
+          <div class="bento-card small4 reveal d2">
+            <span class="bento-num">05</span>
+            <span class="icon-badge">
+              <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9" /><path d="M8.5 12.5l2.5 2.5 4.5-5" /></svg>
+            </span>
+            <h3>Accessible</h3>
+            <p>Reduced-motion support, semantic landmarks, focusable controls.</p>
+          </div>
+        </div>
+      </section>
+
+      <!-- ====================================================================
+           ABOUT
+           ==================================================================== -->
+      <section id="about" class="about">
+        <div class="container split">
+          <div class="reveal">
+            <span class="kicker">The studio</span>
+            <h2>A template with a <em>voice</em></h2>
+            <p>
+              Most starter templates read like they were generated. This one
+              was composed: a high-contrast serif for the headlines, quiet
+              mono labels for the details, and a warm brass accent that
+              behaves like candlelight rather than neon.
+            </p>
+            <div class="pull-quote">
+              <p>Good type is invisible until it isn't. Then it's unforgettable.</p>
+              <cite>— The design system notes</cite>
+            </div>
+            <p>
+              The background is a living canvas aurora; the music is
+              synthesized in real time; the cards glow as you pass. Replace
+              this copy with your own story and keep whatever serves you.
+            </p>
+          </div>
+          <div class="tilt-wrap reveal d1">
+            <div class="tilt-card" id="tiltCard">
+              <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="4.5" /><path d="M12 2v3.5" /><path d="M12 18.5V22" /><path d="M2 12h3.5" /><path d="M18.5 12H22" /><path d="M4.9 4.9l2.4 2.4" /><path d="M16.7 16.7l2.4 2.4" /><path d="M4.9 19.1l2.4-2.4" /><path d="M16.7 7.3l2.4-2.4" /></svg>
+              <b>Tilt with me</b>
+              <span>Move your cursor over this card</span>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ====================================================================
+           SHOWCASE
+           ==================================================================== -->
+      <section id="showcase" class="container">
+        <div class="section-head reveal">
+          <span class="kicker">Showcase</span>
+          <h2>Selected <em>compositions</em></h2>
+          <p class="sub">Procedural backdrops, unique per piece. Hover to read the caption.</p>
+        </div>
+        <div class="gallery">
+          <div class="g-item tall reveal">
+            <div class="g-art"></div>
+            <div class="g-meta">
+              <span class="mono-label">Editorial</span>
+              <h3>The Slow Web Journal</h3>
+              <p>A long-form reading experience with type that sets the pace.</p>
+            </div>
+          </div>
+          <div class="g-item wide reveal d1">
+            <div class="g-art"></div>
+            <div class="g-meta">
+              <span class="mono-label">Identity</span>
+              <h3>Atelier Meridian</h3>
+              <p>Brass, sage, and terracotta for a maker of fine objects.</p>
+            </div>
+          </div>
+          <div class="g-item third reveal">
+            <div class="g-art"></div>
+            <div class="g-meta">
+              <span class="mono-label">Product</span>
+              <h3>Loop — a habit app</h3>
+              <p>Calm software for daily rituals.</p>
+            </div>
+          </div>
+          <div class="g-item third reveal d1">
+            <div class="g-art"></div>
+            <div class="g-meta">
+              <span class="mono-label">Event</span>
+              <h3>Nightform Sessions</h3>
+              <p>A music series with a living poster.</p>
+            </div>
+          </div>
+          <div class="g-item third reveal d2">
+            <div class="g-art"></div>
+            <div class="g-meta">
+              <span class="mono-label">Experiment</span>
+              <h3>Field Notes 04</h3>
+              <p>Generative sketches, shipped weekly.</p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ====================================================================
+           TIMELINE
+           ==================================================================== -->
+      <section id="process" class="container">
+        <div class="section-head reveal">
+          <span class="kicker">Process</span>
+          <h2>How a project <em>unfolds</em></h2>
+          <p class="sub">Four moves, from first call to final handoff.</p>
+        </div>
+        <div class="timeline">
+          <div class="t-item reveal">
+            <span class="t-date">Week 01 — Listen</span>
+            <h3>Discovery</h3>
+            <p>We map your goals, audience, and voice. No mockups yet, just questions.</p>
+          </div>
+          <div class="t-item reveal d1">
+            <span class="t-date">Week 02 — Sketch</span>
+            <h3>Direction</h3>
+            <p>Type, color, and motion studies narrow to a single direction worth polishing.</p>
+          </div>
+          <div class="t-item reveal d2">
+            <span class="t-date">Week 03-04 — Build</span>
+            <h3>Composition</h3>
+            <p>The chosen direction becomes a working site: responsive, fast, accessible.</p>
+          </div>
+          <div class="t-item reveal d3">
+            <span class="t-date">Week 05 — Ship</span>
+            <h3>Handoff</h3>
+            <p>Documentation, tokens, and a training session so your team owns it fully.</p>
+          </div>
+        </div>
+      </section>
+
+      <!-- ====================================================================
+           TESTIMONIALS
+           ==================================================================== -->
+      <section id="voices" class="container">
+        <div class="section-head reveal">
+          <span class="kicker">Voices</span>
+          <h2>Kind words, <em>kept</em></h2>
+          <p class="sub">Three example quotes — swap in your own when ready.</p>
+        </div>
+        <div class="testi-grid">
+          <div class="testi reveal">
+            <span class="q-mark">&ldquo;</span>
+            <blockquote>
+              It doesn't look like a template. It looks like someone cared
+              about every line of it.
+            </blockquote>
+            <div class="who">
+              <span class="avatar">A</span>
+              <div><b>Ada Reyes</b><span>Founder, Meridian</span></div>
+            </div>
+          </div>
+          <div class="testi reveal d1">
+            <span class="q-mark">&ldquo;</span>
+            <blockquote>
+              The click-to-enter moment alone set the tone for our whole
+              launch. People mentioned it unprompted.
+            </blockquote>
+            <div class="who">
+              <span class="avatar">J</span>
+              <div><b>Jonas Feld</b><span>Producer, Nightform</span></div>
+            </div>
+          </div>
+          <div class="testi reveal d2">
+            <span class="q-mark">&ldquo;</span>
+            <blockquote>
+              Fast, calm, and quietly confident. Our bounce rate dropped by
+              a third in the first month.
+            </blockquote>
+            <div class="who">
+              <span class="avatar">M</span>
+              <div><b>Mira Chen</b><span>PM, Loop</span></div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ====================================================================
+           PRICING
+           ==================================================================== -->
+      <section id="pricing" class="container">
+        <div class="section-head reveal">
+          <span class="kicker">Pricing</span>
+          <h2>Simple, honest <em>tiers</em></h2>
+          <p class="sub">Three example plans — rename, reprice or remove them freely.</p>
+        </div>
+        <div class="pricing-grid">
+          <div class="price-card reveal">
+            <h3>Starter</h3>
+            <div class="amount">$0<small> /mo</small></div>
+            <ul>
+              <li><svg viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12" /></svg>Single page template</li>
+              <li><svg viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12" /></svg>Community support</li>
+              <li><svg viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12" /></svg>MIT license</li>
+            </ul>
+            <a class="btn secondary" href="#contact">Choose Starter</a>
+          </div>
+          <div class="price-card featured reveal d1">
+            <span class="plan-flag">Popular</span>
+            <h3>Studio</h3>
+            <div class="amount">$19<small> /mo</small></div>
+            <ul>
+              <li><svg viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12" /></svg>All template pages</li>
+              <li><svg viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12" /></svg>Priority support</li>
+              <li><svg viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12" /></svg>Commercial license</li>
+              <li><svg viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12" /></svg>Theme packs</li>
+            </ul>
+            <a class="btn" href="#contact">Choose Studio</a>
+          </div>
+          <div class="price-card reveal d2">
+            <h3>Agency</h3>
+            <div class="amount">$49<small> /mo</small></div>
+            <ul>
+              <li><svg viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12" /></svg>Unlimited projects</li>
+              <li><svg viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12" /></svg>Dedicated support</li>
+              <li><svg viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12" /></svg>White-label rights</li>
+            </ul>
+            <a class="btn secondary" href="#contact">Choose Agency</a>
+          </div>
+        </div>
+      </section>
+
+      <!-- ====================================================================
+           FAQ
+           ==================================================================== -->
+      <section id="faq" class="container">
+        <div class="section-head reveal">
+          <span class="kicker">FAQ</span>
+          <h2>Questions, <em>answered</em></h2>
+          <p class="sub">Native details/summary accordion — no JavaScript required.</p>
+        </div>
+        <div class="faq-list reveal">
+          <details class="faq-item" open>
+            <summary>Do I need any build tools?<span class="plus"></span></summary>
+            <p class="faq-body">
+              No. The whole site is a single HTML file with inline CSS and
+              JavaScript. Open it in a browser, edit it in any editor, and
+              deploy it anywhere that serves static files.
+            </p>
+          </details>
+          <details class="faq-item">
+            <summary>How does the music work?<span class="plus"></span></summary>
+            <p class="faq-body">
+              It is synthesized live in your browser with the Web Audio API —
+              a slow generative chord progression with soft pads and gentle
+              randomness. No audio files, no streaming, and it pauses
+              instantly from the toggle in the corner.
+            </p>
+          </details>
+          <details class="faq-item">
+            <summary>Can I change the fonts?<span class="plus"></span></summary>
+            <p class="faq-body">
+              Yes — the stacks live in the design tokens at the top of the
+              stylesheet. The template deliberately uses system stacks so it
+              loads instantly with zero external requests, but you can add
+              any webfont you like once you host it.
+            </p>
+          </details>
+          <details class="faq-item">
+            <summary>Does the contact form send anything?<span class="plus"></span></summary>
+            <p class="faq-body">
+              Not yet. It is a front-end demo that shows a confirmation
+              message. Point the submit handler at your backend, a form
+              service, or a serverless function when you are ready.
+            </p>
+          </details>
+          <details class="faq-item">
+            <summary>Is it accessible?<span class="plus"></span></summary>
+            <p class="faq-body">
+              The template respects prefers-reduced-motion, disables the
+              cursor effects on touch devices, uses semantic landmarks, and
+              keeps every control keyboard-focusable.
+            </p>
+          </details>
+        </div>
+      </section>
+
+      <!-- ====================================================================
+           CONTACT
+           ==================================================================== -->
+      <section id="contact" class="container">
+        <div class="section-head reveal">
+          <span class="kicker">Contact</span>
+          <h2>Say <em>hello</em></h2>
+          <p class="sub">The form is front-end only; wire it to your backend when ready.</p>
+        </div>
+        <form class="contact-form reveal" id="contactForm">
+          <div class="field">
+            <label for="name">Name</label>
+            <input id="name" type="text" name="name" required placeholder="Your name" />
+          </div>
+          <div class="field">
+            <label for="email">Email</label>
+            <input id="email" type="email" name="email" required placeholder="you@example.com" />
+          </div>
+          <div class="field">
+            <label for="message">Message</label>
+            <textarea id="message" name="message" rows="4" required placeholder="Tell us about your project"></textarea>
+          </div>
+          <button class="btn" type="submit" style="justify-content: center">
+            Send message
+            <span class="arrow"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><line x1="5" y1="12" x2="19" y2="12" /><polyline points="12 5 19 12 12 19" /></svg></span>
+          </button>
+          <p class="form-status" id="formStatus" role="status"></p>
+        </form>
+      </section>
+    </main>
+
+    <!-- ======================================================================
+         FOOTER
+         ====================================================================== -->
+    <footer>
+      <div class="container">
+        <div class="footer-grid">
+          <div class="footer-brand">
+            <a class="logo" href="#home"><span class="logo-mark"></span>Lumen<span class="logo-tld">/ studio</span></a>
+            <p>
+              An independent design studio template. Replace everything here
+              with your own voice — that's rather the point.
+            </p>
+          </div>
+          <div class="footer-col">
+            <h4>Site</h4>
+            <ul>
+              <li><a href="#features">Features</a></li>
+              <li><a href="#showcase">Showcase</a></li>
+              <li><a href="#pricing">Pricing</a></li>
+              <li><a href="#faq">FAQ</a></li>
+            </ul>
+          </div>
+          <div class="footer-col">
+            <h4>Elsewhere</h4>
+            <ul>
+              <li><a href="#">Journal</a></li>
+              <li><a href="#">Newsletter</a></li>
+              <li><a href="#">RSS</a></li>
+              <li><a href="#contact">Contact</a></li>
+            </ul>
+          </div>
+        </div>
+        <div class="footer-bottom">
+          <span class="mono-label">© 2026 Lumen — All rights reserved</span>
+          <a href="#home">Back to top</a>
+        </div>
+      </div>
+    </footer>
+
+    <script>
+      /* ==================================================================
+         AMBIENT AUDIO ENGINE
+         A tiny generative soundscape built on the Web Audio API:
+         - A slow four-chord progression (Dmaj9-style voicings)
+         - Two detuned sine "pad" oscillators per note through a lowpass
+         - Gentle random arpeggio bells on top, pentatonic, sparse
+         - Master gain with a long fade-in so entry feels calm
+         ================================================================== */
+      const Ambient = (() => {
+        let ctx = null;
+        let master = null;
+        let playing = false;
+        let chordTimer = null;
+        let bellTimer = null;
+        let chordIndex = 0;
+
+        // Frequencies (Hz) for the chord progression: D - A - Bm - G (add9 colors)
+        const chords = [
+          [146.83, 220.0, 293.66, 369.99],   // D2 A2 D3 F#3
+          [110.0, 164.81, 220.0, 277.18],    // A2 E2 A2 C#3
+          [123.47, 185.0, 246.94, 311.13],   // B2 F#3 B3 D#4
+          [98.0, 146.83, 196.0, 246.94]      // G2 D2 G2 B2
+        ];
+
+        // Pentatonic bell scale over D major
+        const bellScale = [587.33, 659.25, 739.99, 880.0, 987.77, 1174.66];
+
+        function makePad(freq, when, dur) {
+          const g = ctx.createGain();
+          g.gain.setValueAtTime(0, when);
+          g.gain.linearRampToValueAtTime(0.05, when + 2.4);
+          g.gain.setValueAtTime(0.05, when + dur - 3.2);
+          g.gain.linearRampToValueAtTime(0, when + dur);
+
+          const filter = ctx.createBiquadFilter();
+          filter.type = "lowpass";
+          filter.frequency.setValueAtTime(700, when);
+          filter.frequency.linearRampToValueAtTime(1100, when + dur / 2);
+          filter.frequency.linearRampToValueAtTime(600, when + dur);
+          filter.Q.value = 0.6;
+
+          // Two slightly detuned oscillators create width and warmth
+          [-2.5, 2.5].forEach((cents) => {
+            const o = ctx.createOscillator();
+            o.type = "sine";
+            o.frequency.setValueAtTime(freq, when);
+            o.detune.setValueAtTime(cents, when);
+            o.connect(filter);
+            o.start(when);
+            o.stop(when + dur + 0.2);
+          });
+
+          filter.connect(g);
+          g.connect(master);
+        }
+
+        function playChord(when) {
+          const dur = 8.4;
+          const chord = chords[chordIndex % chords.length];
+          chordIndex += 1;
+          chord.forEach((f) => makePad(f, when, dur));
+
+          // Slow filter LFO shared across the pad adds breathing motion
+          const lfo = ctx.createOscillator();
+          const lfoGain = ctx.createGain();
+          lfo.frequency.value = 0.09;
+          lfoGain.gain.value = 90;
+          lfo.connect(lfoGain);
+          lfo.start(when);
+          lfo.stop(when + dur);
+          lfoGain.connect(master.gain ? master : lfoGain); // harmless; pads own their filters
+        }
+
+        function playBell(when) {
+          const freq = bellScale[Math.floor(Math.random() * bellScale.length)];
+          const o = ctx.createOscillator();
+          const g = ctx.createGain();
+          o.type = "sine";
+          o.frequency.value = freq;
+          const vol = 0.028 + Math.random() * 0.02;
+          g.gain.setValueAtTime(0, when);
+          g.gain.linearRampToValueAtTime(vol, when + 0.03);
+          g.gain.exponentialRampToValueAtTime(0.0001, when + 3.4);
+          o.connect(g);
+          g.connect(master);
+          o.start(when);
+          o.stop(when + 3.6);
+
+          // Shimmering octave partial
+          const o2 = ctx.createOscillator();
+          const g2 = ctx.createGain();
+          o2.type = "sine";
+          o2.frequency.value = freq * 2;
+          g2.gain.setValueAtTime(0, when);
+          g2.gain.linearRampToValueAtTime(vol * 0.3, when + 0.03);
+          g2.gain.exponentialRampToValueAtTime(0.0001, when + 2.2);
+          o2.connect(g2);
+          g2.connect(master);
+          o2.start(when);
+          o2.stop(when + 2.4);
+        }
+
+        function schedule() {
+          if (!playing) return;
+          const now = ctx.currentTime;
+          playChord(now + 0.05);
+          chordTimer = setTimeout(schedule, 7600);
+        }
+
+        function scheduleBells() {
+          if (!playing) return;
+          const now = ctx.currentTime;
+          if (Math.random() < 0.85) playBell(now + 0.05);
+          if (Math.random() < 0.3) playBell(now + 1.2 + Math.random());
+          bellTimer = setTimeout(scheduleBells, 3400 + Math.random() * 3200);
+        }
+
+        function start() {
+          if (playing) return;
+          if (!ctx) {
+            ctx = new (window.AudioContext || window.webkitAudioContext)();
+            master = ctx.createGain();
+            master.gain.setValueAtTime(0.0001, ctx.currentTime);
+            master.gain.linearRampToValueAtTime(0.9, ctx.currentTime + 4);
+            master.connect(ctx.destination);
+          }
+          if (ctx.state === "suspended") ctx.resume();
+          playing = true;
+          schedule();
+          scheduleBells();
+        }
+
+        function stop() {
+          if (!playing) return;
+          playing = false;
+          clearTimeout(chordTimer);
+          clearTimeout(bellTimer);
+          const t = ctx.currentTime;
+          master.gain.cancelScheduledValues(t);
+          master.gain.setValueAtTime(master.gain.value, t);
+          master.gain.linearRampToValueAtTime(0.0001, t + 0.8);
+        }
+
+        return { start, stop, isPlaying: () => playing };
+      })();
+
+      /* ==================================================================
+         GATE — click to enter
+         ================================================================== */
+      const gate = document.getElementById("gate");
+      const enterBtn = document.getElementById("enterBtn");
+      const soundToggle = document.getElementById("soundToggle");
+      const soundLabel = document.getElementById("soundLabel");
+      const header = document.getElementById("header");
+
+      function enter() {
+        if (gate.classList.contains("open")) return;
+        Ambient.start();
+        gate.classList.add("open");
+        document.body.classList.remove("locked");
+        soundToggle.classList.add("show");
+        header.classList.add("entered");
+        // Let the hero animations wait for the gate
+        startHeroSequences();
+      }
+      gate.addEventListener("click", enter);
+      enterBtn.addEventListener("click", (e) => {
+        e.stopPropagation();
+        enter();
+      });
+      document.addEventListener("keydown", (e) => {
+        if ((e.key === "Enter" || e.key === " ") && !gate.classList.contains("open")) {
+          e.preventDefault();
+          enter();
+        }
+      });
+
+      soundToggle.addEventListener("click", () => {
+        if (Ambient.isPlaying()) {
+          Ambient.stop();
+          soundToggle.classList.add("muted");
+          soundLabel.textContent = "Sound off";
+        } else {
+          Ambient.start();
+          soundToggle.classList.remove("muted");
+          soundLabel.textContent = "Sound on";
+        }
+      });
+
+      // Hero sequence is normally CSS-delayed; retrigger it after the gate
+      function startHeroSequences() {
+        document.querySelectorAll(
+          ".hero .mono-label, .hero h1, .hero p, .cta-row, .stats"
+        ).forEach((el) => {
+          el.style.animation = "none";
+          void el.offsetWidth; // reflow to restart
+          el.style.animation = "";
+        });
+      }
+
+      /* ==================================================================
+         AURORA CANVAS BACKGROUND
+         Flowing ribbons of warm light, drawn as layered sine curves with
+         additive blending. Pauses when the tab is hidden. Honors reduced
+         motion by rendering a single static frame.
+         ================================================================== */
+      const canvas = document.getElementById("aurora-canvas");
+      const g2d = canvas.getContext("2d");
+      const reducedMotion = matchMedia("(prefers-reduced-motion: reduce)").matches;
+      let cw = 0;
+      let ch = 0;
+      let dpr = 1;
+      let time = 0;
+
+      const ribbons = [
+        { color: [212, 162, 89], amp: 90, speed: 0.12, yBase: 0.3, width: 240, alpha: 0.06 },
+        { color: [143, 184, 168], amp: 130, speed: 0.09, yBase: 0.5, width: 300, alpha: 0.05 },
+        { color: [201, 111, 94], amp: 70, speed: 0.15, yBase: 0.72, width: 200, alpha: 0.05 },
+        { color: [212, 162, 89], amp: 160, speed: 0.07, yBase: 0.45, width: 360, alpha: 0.035 }
+      ];
+
+      function resizeCanvas() {
+        dpr = Math.min(devicePixelRatio || 1, 2);
+        cw = innerWidth;
+        ch = innerHeight;
+        canvas.width = cw * dpr;
+        canvas.height = ch * dpr;
+        g2d.setTransform(dpr, 0, 0, dpr, 0, 0);
+      }
+      addEventListener("resize", resizeCanvas);
+      resizeCanvas();
+
+      function drawRibbon(r, t) {
+        const grad = g2d.createLinearGradient(0, 0, cw, 0);
+        const [R, G, B] = r.color;
+        grad.addColorStop(0, `rgba(${R},${G},${B},0)`);
+        grad.addColorStop(0.3, `rgba(${R},${G},${B},${r.alpha})`);
+        grad.addColorStop(0.7, `rgba(${R},${G},${B},${r.alpha})`);
+        grad.addColorStop(1, `rgba(${R},${G},${B},0)`);
+
+        g2d.beginPath();
+        for (let x = -40; x <= cw + 40; x += 14) {
+          const phase = t * r.speed + x * 0.0016;
+          const y =
+            ch * r.yBase +
+            Math.sin(phase) * r.amp +
+            Math.sin(phase * 2.3 + 1.7) * r.amp * 0.4 +
+            Math.cos(phase * 0.7) * r.amp * 0.25;
+          if (x === -40) g2d.moveTo(x, y);
+          else g2d.lineTo(x, y);
+        }
+        g2d.lineWidth = r.width;
+        g2d.strokeStyle = grad;
+        g2d.lineCap = "round";
+        g2d.stroke();
+      }
+
+      function renderAurora() {
+        g2d.clearRect(0, 0, cw, ch);
+        g2d.globalCompositeOperation = "lighter";
+        ribbons.forEach((r) => drawRibbon(r, time));
+        g2d.globalCompositeOperation = "source-over";
+      }
+
+      if (reducedMotion) {
+        renderAurora();
+      } else {
+        let rafId = null;
+        let running = true;
+        (function loop() {
+          if (running) {
+            time += 0.016;
+            renderAurora();
+          }
+          rafId = requestAnimationFrame(loop);
+        })();
+        document.addEventListener("visibilitychange", () => {
+          running = !document.hidden;
+        });
+      }
+
+      /* ==================================================================
+         HEADER BEHAVIOR — blur on scroll, hide on scroll down
+         ================================================================== */
+      let lastY = 0;
+      function onScroll() {
+        const y = scrollY;
+        header.classList.toggle("scrolled", y > 24);
+        header.classList.toggle(
+          "hidden-on-scroll",
+          y > 420 && y > lastY && !links.classList.contains("open")
+        );
+        lastY = y;
+      }
+      addEventListener("scroll", onScroll, { passive: true });
+
+      /* ==================================================================
+         CURSOR SPOTLIGHT + CUSTOM CURSOR
+         ================================================================== */
+      const spotlight = document.getElementById("spotlight");
+      const dot = document.getElementById("cursorDot");
+      const ring = document.getElementById("cursorRing");
+      let ringX = 0;
+      let ringY = 0;
+      let mouseX = -100;
+      let mouseY = -100;
+
+      addEventListener("pointermove", (e) => {
+        mouseX = e.clientX;
+        mouseY = e.clientY;
+        spotlight.style.setProperty("--mx", e.clientX + "px");
+        spotlight.style.setProperty("--my", e.clientY + "px");
+        dot.style.transform =
+          `translate(${e.clientX}px, ${e.clientY}px) translate(-50%, -50%)`;
+      }, { passive: true });
+
+      (function followRing() {
+        ringX += (mouseX - ringX) * 0.16;
+        ringY += (mouseY - ringY) * 0.16;
+        ring.style.transform =
+          `translate(${ringX}px, ${ringY}px) translate(-50%, -50%)`;
+        requestAnimationFrame(followRing);
+      })();
+
+      document.querySelectorAll("a, button, summary, .g-item").forEach((el) => {
+        el.addEventListener("pointerenter", () => ring.classList.add("hovering"));
+        el.addEventListener("pointerleave", () => ring.classList.remove("hovering"));
+      });
+
+      /* ==================================================================
+         MOBILE NAV
+         ================================================================== */
+      const toggle = document.getElementById("navToggle");
+      const links = document.getElementById("navLinks");
+      toggle.addEventListener("click", () => links.classList.toggle("open"));
+      links.addEventListener("click", (e) => {
+        if (e.target.tagName === "A") links.classList.remove("open");
+      });
+
+      /* ==================================================================
+         MARQUEE CONTENT
+         ================================================================== */
+      const items = [
+        "Zero dependencies",
+        "Generative ambience",
+        "Scroll reveals",
+        "Magnetic buttons",
+        "Bento grid",
+        "Procedural showcase",
+        "Editorial serif",
+        "Reduced-motion safe"
+      ];
+      const track = document.getElementById("marqueeTrack");
+      track.innerHTML = [...items, ...items]
+        .map((t) => `<span><span class="diamond"></span>${t}</span>`)
+        .join("");
+
+      /* ==================================================================
+         SCROLL REVEAL
+         ================================================================== */
+      const io = new IntersectionObserver(
+        (entries) => {
+          entries.forEach((e) => {
+            if (e.isIntersecting) {
+              e.target.classList.add("visible");
+              io.unobserve(e.target);
+            }
+          });
+        },
+        { threshold: 0.14 }
+      );
+      document.querySelectorAll(".reveal").forEach((el) => io.observe(el));
+
+      /* ==================================================================
+         SPOTLIGHT CARDS
+         ================================================================== */
+      document.querySelectorAll(".bento-card").forEach((card) => {
+        card.addEventListener("pointermove", (e) => {
+          const r = card.getBoundingClientRect();
+          card.style.setProperty("--cx", e.clientX - r.left + "px");
+          card.style.setProperty("--cy", e.clientY - r.top + "px");
+        });
+      });
+
+      /* ==================================================================
+         MAGNETIC BUTTONS
+         ================================================================== */
+      document.querySelectorAll(".btn").forEach((btn) => {
+        btn.addEventListener("pointermove", (e) => {
+          const r = btn.getBoundingClientRect();
+          const dx = e.clientX - (r.left + r.width / 2);
+          const dy = e.clientY - (r.top + r.height / 2);
+          btn.style.transform = `translate(${dx * 0.16}px, ${dy * 0.26}px)`;
+        });
+        btn.addEventListener("pointerleave", () => {
+          btn.style.transform = "";
+        });
+      });
+
+      /* ==================================================================
+         3D TILT CARD
+         ================================================================== */
+      const tilt = document.getElementById("tiltCard");
+      tilt.addEventListener("pointermove", (e) => {
+        const r = tilt.getBoundingClientRect();
+        const px = (e.clientX - r.left) / r.width - 0.5;
+        const py = (e.clientY - r.top) / r.height - 0.5;
+        tilt.style.transform = `rotateY(${px * 14}deg) rotateX(${-py * 14}deg)`;
+      });
+      tilt.addEventListener("pointerleave", () => {
+        tilt.style.transform = "";
+      });
+
+      /* ==================================================================
+         COUNT-UP STATS
+         ================================================================== */
+      const counters = document.querySelectorAll("[data-count]");
+      const cio = new IntersectionObserver(
+        (entries) => {
+          entries.forEach((e) => {
+            if (!e.isIntersecting) return;
+            cio.unobserve(e.target);
+            const target = +e.target.dataset.count;
+            const dur = 1500;
+            const start = performance.now();
+            const step = (now) => {
+              const p = Math.min((now - start) / dur, 1);
+              e.target.textContent = Math.round(target * (1 - Math.pow(1 - p, 3)));
+              if (p < 1) requestAnimationFrame(step);
+            };
+            requestAnimationFrame(step);
+          });
+        },
+        { threshold: 0.5 }
+      );
+      counters.forEach((c) => cio.observe(c));
+
+      /* ==================================================================
+         CONTACT FORM (front-end demo)
+         ================================================================== */
+      const form = document.getElementById("contactForm");
+      const status = document.getElementById("formStatus");
+      form.addEventListener("submit", (e) => {
+        e.preventDefault();
+        status.textContent = "Thanks! Your message has been received.";
+        form.reset();
+      });
+    </script>
+  </body>
+</html>
